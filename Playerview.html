@@ -3092,7 +3092,13 @@ lightingTabs.addEventListener("click", event => {
     });
 
     window.addEventListener("pagehide", stopCamera);
-    window.addEventListener("resize", resizeCanvas);
+    function resizeCanvas() {
+  // Beispiel: Größe des Canvas an das Video oder Fenster anpassen
+  canvas.width = video.videoWidth || window.innerWidth;
+  canvas.height = video.videoHeight || window.innerHeight;
+}
+
+window.addEventListener("resize", resizeCanvas);
 
     updateLandscapeSettings();
     applyModeUI();
