@@ -1353,8 +1353,7 @@ function storePlayerPhoto(file) {
             const rawMask = result.confidenceMasks[0].getAsFloat32Array();
 
             // Prüfen, ob Maske invertiert ist (Randpixel = Hintergrund)
-            const cornerAvg = (rawMask[0] + rawMask[w - 1] + rawMask[(h - 1) * w] + rawMask[h * w - 1]) / 4;
-            const isBackgroundMask = cornerAvg > 0.5;
+           
 
             let minX = w, maxX = 0, minY = h, maxY = 0, found = false;
             const imgData = workCtx.getImageData(0, 0, w, h);
@@ -1363,7 +1362,8 @@ function storePlayerPhoto(file) {
             for (let y = 0; y < h; y++) {
               for (let x = 0; x < w; x++) {
                 const idx = y * w + x;
-                const personProb = isBackgroundMask ? (1.0 - rawMask[idx]) : rawMask[idx];
+                const personProb = rawMask[idx];
+
 
                 if (personProb > 0.5) {
                   if (x < minX) minX = x;
