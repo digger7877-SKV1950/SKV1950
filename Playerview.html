@@ -1335,31 +1335,38 @@ function storePlayerPhoto(file) {
           let cropX = 0, cropY = 0, cropSize = Math.min(w, h);
           const segmenter = await getPortraitSegmenter();
 
-          if (segmenter) {
+                    
+             if (segmenter) {
             const result = segmenter.segment(image);
-            const mask = result.confidenceMasks[0].getAsFloat32Array();
+            const rawMask = result.confidenceMasks[0].getAsFloat32Array();
+
+            // Prüfen, ob Maske invertiert ist (Randpixel = Hintergrund)
+            const cornerAvg = (rawMask[0] + rawMask[w - 1] + rawMask[(h - 1) * w] + rawMask[h * w - 1]) / 4;
+            const isBackgroundMask = cornerAvg > 0.5;
 
             let minX = w, maxX = 0, minY = h, maxY = 0, found = false;
+            const imgData = workCtx.getImageData(0, 0, w, h);
+            const pixels = imgData.data;
+
             for (let y = 0; y < h; y++) {
               for (let x = 0; x < w; x++) {
-                if (mask[y * w + x] > 0.5) {
+                const idx = y * w + x;
+                const personProb = isBackgroundMask ? (1.0 - rawMask[idx]) : rawMask[idx];
+
+                if (personProb > 0.5) {
                   if (x < minX) minX = x;
                   if (x > maxX) maxX = x;
                   if (y < minY) minY = y;
                   if (y > maxY) maxY = y;
                   found = true;
                 }
+
+                const alpha = personProb > 0.65 ? 255 : personProb < 0.25 ? 0 : Math.round(((personProb - 0.25) / 0.40) * 255);
+                pixels[idx * 4 + 3] = alpha;
               }
             }
 
             if (found) {
-              const imgData = workCtx.getImageData(0, 0, w, h);
-              const pixels = imgData.data;
-              for (let i = 0; i < mask.length; i++) {
-                const conf = mask[i];
-                const alpha = conf > 0.6 ? 255 : conf < 0.25 ? 0 : Math.round(((conf - 0.25) / 0.35) * 255);
-                pixels[i * 4 + 3] = alpha;
-              }
               workCtx.putImageData(imgData, 0, 0);
 
               const personW = maxX - minX;
@@ -1374,6 +1381,7 @@ function storePlayerPhoto(file) {
             }
             result.close();
           } else {
+
             cropX = (w - cropSize) / 2;
             cropY = 0;
           }
@@ -1390,7 +1398,7 @@ function storePlayerPhoto(file) {
           );
 
           URL.revokeObjectURL(url);
-          localStorage.setItem(key, photoCanvas.toDataURL("image/webp", 0.85));
+          localStorage.setItem(key, photoCanvas.toDataURL("image/png", 0.85));
           renderPlayerCard();
           logStatus("Spielerfoto (Kopf & Schultern) freigestellt und gespeichert.");
         } catch (error) {
