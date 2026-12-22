@@ -949,6 +949,22 @@ label {
 
     <button id="mobileSaveBtn" class="btn-warn hidden">💾 Versuch speichern</button>
   </div>
+      <section class="parcours-box" id="parcoursBox">
+        <h4>DFB-Test Parcours-Aufbau</h4>
+        <div class="parcours-tabs" id="parcoursTabs">
+          <button type="button" class="parcours-tab active" data-station="uebersicht">Gesamtübersicht</button>
+          <button type="button" class="parcours-tab" data-station="schnelligkeit">Schnelligkeit</button>
+          <button type="button" class="parcours-tab" data-station="ballkontrolle">Ballkontrolle</button>
+          <button type="button" class="parcours-tab" data-station="balljonglieren">Balljonglieren</button>
+          <button type="button" class="parcours-tab" data-station="dribbling">Laufgewandtheit &amp; Dribbling</button>
+        </div>
+        <div class="parcours-stage">
+          <img id="parcoursImg" src="parcours/uebersicht.png" alt="Parcours Aufbau">
+          <div class="parcours-meta" id="parcoursMeta">
+            <strong>Gesamtübersicht:</strong> Alle 4 Teststationen (Schnelligkeit, Ballkontrolle, Balljonglieren, Dribbling) im Überblick.
+          </div>
+        </div>
+      </section>
 
   <script type="module">
     const STORAGE_KEY = "dfb_speed_results";
