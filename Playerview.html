@@ -88,37 +88,43 @@
       clip-path: polygon(0 7%, 14% 5%, 24% 0, 76% 0, 86% 5%, 100% 7%, 100% 90%, 58% 97%, 50% 100%, 42% 97%, 0 90%);
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
-    .card-face {
-      position: relative; height: 100%; overflow: hidden; color: #fff; clip-path: inherit;
+        .card-face {
+      position: relative; height: 100%; overflow: hidden; color: #111; clip-path: inherit;
       font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
       background:
-        radial-gradient(1px 1px at 18% 22%, #fff 99%, transparent),
-        radial-gradient(1.5px 1.5px at 71% 12%, #fff 99%, transparent),
-        radial-gradient(1px 1px at 86% 38%, #fff 99%, transparent),
-        radial-gradient(1.5px 1.5px at 39% 8%, #fff 99%, transparent),
-        radial-gradient(1px 1px at 92% 66%, #fff 99%, transparent),
-        radial-gradient(1px 1px at 9% 57%, #fff 99%, transparent),
-        radial-gradient(ellipse 55% 30% at 75% 26%, rgba(214,92,255,.85), transparent),
-        radial-gradient(ellipse 60% 35% at 22% 48%, rgba(40,110,255,.8), transparent),
-        radial-gradient(ellipse 80% 30% at 60% 62%, rgba(150,50,220,.7), transparent),
-        linear-gradient(165deg, #100a3c, #2a1470 50%, #0d0a35);
+        radial-gradient(ellipse 70% 45% at 50% 28%, rgba(255,255,255,0.95), rgba(226,230,238,0.88)),
+        linear-gradient(180deg, #ffffff 0%, #e5e9f0 58%, #0a0a0c 58.5%, #050507 100%);
     }
-    .card-rating { position: absolute; z-index: 2; top: 10%; left: 7%; width: 20%; display: flex; flex-direction: column; align-items: center; line-height: 1; font-weight: 900; }
+    .card-bg-crest {
+      position: absolute;
+      top: 33%;
+      left: 50%;
+      width: 96%;
+      height: 62%;
+      object-fit: contain;
+      transform: translate(-50%, -50%);
+      opacity: 0.16;
+      filter: grayscale(100%) contrast(1.2);
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .card-rating { position: absolute; z-index: 2; top: 10%; left: 7%; width: 20%; display: flex; flex-direction: column; align-items: center; line-height: 1; font-weight: 900; color: #111; }
     .card-rating b { font-size: 14cqw; }
     .card-rating span { font-size: 7cqw; }
-    .card-rating svg { width: 9cqw; height: 9cqw; margin-top: 3cqw; padding: 1.5cqw; border: 1px solid #fff; border-radius: 50%; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .card-rating svg { width: 9cqw; height: 9cqw; margin-top: 3cqw; padding: 1.5cqw; border: 1.5px solid #111; border-radius: 50%; fill: none; stroke: #111; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .card-portrait { position: absolute; top: 7%; left: 22%; width: 72%; height: 52%; }
     .card-portrait svg, .card-portrait img { width: 100%; height: 100%; }
-    .card-portrait img { display: none; object-fit: cover; object-position: center top; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+    .card-portrait img { display: none; object-fit: cover; object-position: center top; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
     .card-portrait.has-photo img { display: block; }
     .card-portrait.has-photo svg { display: none; }
-    .card-info { position: absolute; top: 57%; left: 0; right: 0; bottom: 0; padding: 0 5%; text-align: center; background: linear-gradient(transparent, rgba(12,8,48,.92) 18%); }
-    .card-info h3 { margin: 0; padding: 1.5cqw 0; font-size: 9cqw; line-height: 1.1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid rgba(255,255,255,.55); }
-    .player-stats { display: flex; flex-direction: column; gap: 1.5cqw; padding-top: 2cqw; }
+    .card-info { position: absolute; top: 57%; left: 0; right: 0; bottom: 0; padding: 0 5%; text-align: center; color: #fff; background: linear-gradient(transparent, #08080a 16%, #050507 100%); }
+    .card-info h3 { margin: 0; padding: 1.5cqw 0; font-size: 9cqw; line-height: 1.1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #111; border-bottom: 2px solid #111; }
+    .player-stats { display: flex; flex-direction: column; gap: 1.5cqw; padding-top: 2.5cqw; }
     .stat-row { display: flex; justify-content: center; }
     .player-stat { width: 25%; display: flex; flex-direction: column; line-height: 1.15; }
-    .player-stat span { font-size: 4.2cqw; color: #d9ccff; }
-    .player-stat b { font-size: 6.6cqw; font-variant-numeric: tabular-nums; }
+    .player-stat span { font-size: 4.2cqw; color: #b8bcc8; }
+    .player-stat b { font-size: 6.6cqw; color: #fff; font-variant-numeric: tabular-nums; }
     .club-lockup { display: flex; align-items: center; justify-content: center; gap: 2cqw; margin-top: 1cqw; font-size: 4.2cqw; font-weight: 900; }
     .club-logo { width: 10cqw; height: 10cqw; object-fit: contain; }
     .logo-help { margin: 5px 0 10px; color: var(--muted); font-size: .72rem; }
