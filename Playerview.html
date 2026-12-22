@@ -3234,25 +3234,26 @@ window.addEventListener("resize", resizeCanvas);
     startFrameLoop();
     document.querySelector(".card-bg-crest").src = document.querySelector(".club-logo").src;
       (() => {
+          (() => {
       const stations = {
         uebersicht: {
-          src: "parcours/uebersicht.png",
+          base: "parcours/uebersicht",
           info: "<strong>Gesamtübersicht:</strong> Alle 4 Teststationen (Schnelligkeit, Ballkontrolle, Balljonglieren, Dribbling) im Überblick."
         },
         schnelligkeit: {
-          src: "parcours/schnelligkeit.png",
+          base: "parcours/schnelligkeit",
           info: "<strong>Schnelligkeit (20 m):</strong> Start bei 0 m, Zwischenzeit bei 10 m, Ziel bei 20 m (Auslauf bis 25 m)."
         },
         ballkontrolle: {
-          src: "parcours/ballkontrolle.png",
+          base: "parcours/ballkontrolle",
           info: "<strong>Ballkontrolle (7,5 m × 7,5 m):</strong> Zwei Prallwände links & rechts, zentrales Startquadrat in der Mitte."
         },
         balljonglieren: {
-          src: "parcours/balljonglieren.png",
+          base: "parcours/balljonglieren",
           info: "<strong>Balljonglieren (6 m × 3 m):</strong> Achter-Parcours um 6 Hütchen (Abstände 1,5 m), Startpunkt in der Mitte."
         },
         dribbling: {
-          src: "parcours/dribbling.png",
+          base: "parcours/dribbling",
           info: "<strong>Laufgewandtheit & Dribbling (13 m × 4 m):</strong> Slalom um je 3 Stangen (bei 3/4/5 m und 8/9/10 m) bis ins Ziel bei 13 m."
         }
       };
@@ -3262,18 +3263,31 @@ window.addEventListener("resize", resizeCanvas);
       const meta = document.getElementById("parcoursMeta");
       if (!tabs.length || !img || !meta) return;
 
+      const loadStation = (key) => {
+        const s = stations[key];
+        if (!s) return;
+        meta.innerHTML = s.info;
+        const exts = [".jpg", ".png", ".JPG", ".PNG", ".jpeg"];
+        let idx = 0;
+        const tryNext = () => {
+          if (idx >= exts.length) return;
+          img.onerror = tryNext;
+          img.src = s.base + exts[idx++];
+        };
+        tryNext();
+      };
+
+      loadStation("uebersicht");
+
       tabs.forEach(btn => {
         btn.addEventListener("click", () => {
           tabs.forEach(t => t.classList.remove("active"));
           btn.classList.add("active");
-          const s = stations[btn.dataset.station];
-          if (s) {
-            img.src = s.src;
-            meta.innerHTML = s.info;
-          }
+          loadStation(btn.dataset.station);
         });
       });
     })();
+
     
    
   </script>
