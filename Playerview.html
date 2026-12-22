@@ -129,6 +129,19 @@
       margin-bottom: 10px;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .card-bg-crest {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      width: 78%;
+      height: auto;
+      transform: translate(-50%, -50%);
+      opacity: 0.10;
+      filter: grayscale(100%) brightness(1.5);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      z-index: 0;
+    }
 
     button {
       min-height: 48px;
@@ -791,9 +804,10 @@ label {
       </div>
       <p class="logo-help">Das Foto bleibt lokal auf diesem Gerät gespeichert.</p>
       <article class="player-card" id="playerCard">
-        <div class="card-face">
+               <div class="card-face">
+          <img class="card-bg-crest" alt="" aria-hidden="true" />
           <div class="card-rating">
-            <b id="cardRating">–</b>
+           <b id="cardRating">–</b>
             <span id="cardPositionText"></span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="2"/><path d="M13 8l-3 6 4 3-1 5M13 8l3 4h3M10 14l-5 3M13 8l-5 1-2 3"/></svg>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.5 5h-5L8 11zM12 8V3M16 11l5-1M14.500 16l3 4M9.500 16l-3 4M8 11l-5-1"/></svg>
@@ -3129,6 +3143,8 @@ window.addEventListener("resize", resizeCanvas);
     initAI();
     startCamera();
     startFrameLoop();
+    document.querySelector(".card-bg-crest").src = document.querySelector(".club-logo").src;
+
   </script>
 </body>
 </html>
