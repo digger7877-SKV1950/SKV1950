@@ -88,12 +88,10 @@
       clip-path: polygon(0 7%, 14% 5%, 24% 0, 76% 0, 86% 5%, 100% 7%, 100% 90%, 58% 97%, 50% 100%, 42% 97%, 0 90%);
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
-        .card-face {
+            .card-face {
       position: relative; height: 100%; overflow: hidden; color: #111; clip-path: inherit;
       font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
-      background:
-        radial-gradient(ellipse 70% 45% at 50% 28%, rgba(255,255,255,0.95), rgba(226,230,238,0.88)),
-        linear-gradient(180deg, #ffffff 0%, #e5e9f0 58%, #0a0a0c 58.5%, #050507 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #eaedf3 66.5%, #08080a 67%, #050507 100%);
     }
     .card-bg-crest {
       position: absolute;
@@ -103,9 +101,8 @@
       height: 62%;
       object-fit: contain;
       transform: translate(-50%, -50%);
-      opacity: 0.16;
-      filter: grayscale(100%) contrast(1.2);
-      mix-blend-mode: multiply;
+      filter: invert(1);
+      opacity: 0.14;
       pointer-events: none;
       z-index: 0;
     }
@@ -115,12 +112,12 @@
     .card-rating svg { width: 9cqw; height: 9cqw; margin-top: 3cqw; padding: 1.5cqw; border: 1.5px solid #111; border-radius: 50%; fill: none; stroke: #111; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .card-portrait { position: absolute; top: 7%; left: 22%; width: 72%; height: 52%; }
     .card-portrait svg, .card-portrait img { width: 100%; height: 100%; }
-    .card-portrait img { display: none; object-fit: cover; object-position: center top; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+    .card-portrait img { display: none; object-fit: cover; object-position: center top; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
     .card-portrait.has-photo img { display: block; }
     .card-portrait.has-photo svg { display: none; }
-    .card-info { position: absolute; top: 57%; left: 0; right: 0; bottom: 0; padding: 0 5%; text-align: center; color: #fff; background: linear-gradient(transparent, #08080a 16%, #050507 100%); }
-    .card-info h3 { margin: 0; padding: 1.5cqw 0; font-size: 9cqw; line-height: 1.1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #111; border-bottom: 2px solid #111; }
-    .player-stats { display: flex; flex-direction: column; gap: 1.5cqw; padding-top: 2.5cqw; }
+    .card-info { position: absolute; top: 57%; left: 0; right: 0; bottom: 0; padding: 0 5%; text-align: center; color: #fff; background: linear-gradient(180deg, transparent 0%, transparent 21%, #08080a 22.5%, #050507 100%); }
+    .card-info h3 { margin: 0; padding: 1.5cqw 0; font-size: 9cqw; line-height: 1.1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #111; border-bottom: none; }
+.player-stats { display: flex; flex-direction: column; gap: 1.5cqw; padding-top: 2.5cqw; }
     .stat-row { display: flex; justify-content: center; }
     .player-stat { width: 25%; display: flex; flex-direction: column; line-height: 1.15; }
     .player-stat span { font-size: 4.2cqw; color: #b8bcc8; }
