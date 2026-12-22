@@ -89,9 +89,9 @@
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
             .card-face {
-      position: relative; height: 100%; overflow: hidden; color: #fff; clip-path: inherit;
+      position: relative; height: 100%; overflow: hidden; color: #111; clip-path: inherit;
       font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
-      background: linear-gradient(180deg, #1c1f26 0%, #101216 66.5%, #050507 67%, #000000 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #f1f4f9 66.5%, #08080a 67%, #050507 100%);
     }
     .card-bg-crest {
       position: absolute;
@@ -101,7 +101,7 @@
       height: 62%;
       object-fit: contain;
       transform: translate(-50%, -50%);
-      opacity: 0.14;
+      opacity: 0.45;
       pointer-events: none;
       z-index: 0;
     }
@@ -3148,7 +3148,32 @@ window.addEventListener("resize", resizeCanvas);
     initAI();
     startCamera();
     startFrameLoop();
-    document.querySelector(".card-bg-crest").src = document.querySelector(".club-logo").src;
+        (() => {
+      const clubImg = document.querySelector(".club-logo");
+      const bgCrest = document.querySelector(".card-bg-crest");
+      const tintCrest = () => {
+        const c = document.createElement("canvas");
+        c.width = clubImg.naturalWidth || 300;
+        c.height = clubImg.naturalHeight || 300;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(clubImg, 0, 0, c.width, c.height);
+        const imgData = ctx.getImageData(0, 0, c.width, c.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] > 20) {
+            const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
+            // Weiße Schildfläche -> Silbergrau (195), schwarzes "S"/Zahlen -> Dunkelgrau (125)
+            const shade = lum > 140 ? 195 : 125;
+            d[i] = d[i + 1] = d[i + 2] = shade;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        bgCrest.src = c.toDataURL("image/png");
+      };
+      if (clubImg.complete) tintCrest();
+      else clubImg.onload = tintCrest;
+    })();
+
 
   </script>
 </body>
