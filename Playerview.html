@@ -103,7 +103,7 @@
       object-fit: contain;
       transform: translate(-50%, -50%);
       filter: none;
-      opacity: 0.28;
+      opacity: 0.30;
 
       opacity: 0.25;
       pointer-events: none;
@@ -3160,34 +3160,9 @@ window.addEventListener("resize", resizeCanvas);
     initAI();
     startCamera();
     startFrameLoop();
-           (() => {
-      const clubImg = document.querySelector(".club-logo");
-      const bgCrest = document.querySelector(".card-bg-crest");
-      if (!clubImg || !bgCrest) return;
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement("canvas");
-        c.width = img.naturalWidth || 300;
-        c.height = img.naturalHeight || 300;
-        const ctx = c.getContext("2d");
-        ctx.drawImage(img, 0, 0);
-        const data = ctx.getImageData(0, 0, c.width, c.height);
-        const p = data.data;
-        for (let i = 0; i < p.length; i += 4) {
-          const bright = (p[i] + p[i + 1] + p[i + 2]) / 3;
-          p[i] = 15; p[i + 1] = 18; p[i + 2] = 24;
-          p[i + 3] = bright > 60 ? Math.round(bright) : 0;
-        }
-        ctx.putImageData(data, 0, 0);
-        bgCrest.src = c.toDataURL("image/png");
-      };
-      img.src = clubImg.src;
-    })();
-
-
+    document.querySelector(".card-bg-crest").src = document.querySelector(".club-logo").src;
+      
    
-
-
   </script>
 </body>
 </html>
