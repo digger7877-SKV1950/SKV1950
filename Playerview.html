@@ -101,8 +101,8 @@
       height: 62%;
       object-fit: contain;
       transform: translate(-50%, -50%);   
-      filter: brightness(0);
-      opacity: 0.16;
+      filter: none;
+      opacity: 0.35;
 
 
 
@@ -3161,11 +3161,25 @@ window.addEventListener("resize", resizeCanvas);
     initAI();
     startCamera();
     startFrameLoop();
-        (() => {
+           (() => {
       const clubImg = document.querySelector(".club-logo");
       const bgCrest = document.querySelector(".card-bg-crest");
-      if (clubImg && bgCrest) bgCrest.src = clubImg.src;
+      if (!clubImg || !bgCrest) return;
+      const paintDark = () => {
+        const c = document.createElement("canvas");
+        c.width = clubImg.naturalWidth || 300;
+        c.height = clubImg.naturalHeight || 300;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(clubImg, 0, 0, c.width, c.height);
+        ctx.globalCompositeOperation = "source-in";
+        ctx.fillStyle = "#1a1d24";
+        ctx.fillRect(0, 0, c.width, c.height);
+        bgCrest.src = c.toDataURL("image/png");
+      };
+      if (clubImg.complete && clubImg.naturalWidth) paintDark();
+      else clubImg.onload = paintDark;
     })();
+
    
 
 
