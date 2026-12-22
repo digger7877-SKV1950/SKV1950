@@ -101,7 +101,8 @@
       height: 62%;
       object-fit: contain;
       transform: translate(-50%, -50%);
-      opacity:  0.85;
+      filter: url(#skv-watermark);
+      opacity: 0.75;
       pointer-events: none;
       z-index: 0;
     }
@@ -808,7 +809,16 @@ label {
         <button id="removePhotoBtn" type="button">Foto entfernen</button>
       </div>
       <p class="logo-help">Das Foto bleibt lokal auf diesem Gerät gespeichert.</p>
-      <article class="player-card" id="playerCard">
+        <svg width="0" height="0" style="position:absolute">
+        <filter id="skv-watermark">
+          <feColorMatrix type="matrix" values="
+            0.35 0 0 0 0.55
+            0 0.35 0 0 0.55
+            0 0 0.35 0 0.55
+            0 0 0    1 0"/>
+        </filter>
+      </svg>
+          <article class="player-card" id="playerCard">
                <div class="card-face">
           <img class="card-bg-crest" alt="" aria-hidden="true" />
           <div class="card-rating">
@@ -3151,28 +3161,9 @@ window.addEventListener("resize", resizeCanvas);
         (() => {
       const clubImg = document.querySelector(".club-logo");
       const bgCrest = document.querySelector(".card-bg-crest");
-      const tintCrest = () => {
-        const c = document.createElement("canvas");
-        c.width = clubImg.naturalWidth || 300;
-        c.height = clubImg.naturalHeight || 300;
-        const ctx = c.getContext("2d");
-        ctx.drawImage(clubImg, 0, 0, c.width, c.height);
-        const imgData = ctx.getImageData(0, 0, c.width, c.height);
-        const d = imgData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i + 3] > 20) {
-            const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
-            // Weiße Schildfläche -> Silbergrau (195), schwarzes "S"/Zahlen -> Dunkelgrau (125)
-            const shade = lum > 140 ? 165 : 85;
-            d[i] = d[i + 1] = d[i + 2] = shade;
-          }
-        }
-        ctx.putImageData(imgData, 0, 0);
-        bgCrest.src = c.toDataURL("image/png");
-      };
-      if (clubImg.complete) tintCrest();
-      else clubImg.onload = tintCrest;
+      if (clubImg && bgCrest) bgCrest.src = clubImg.src;
     })();
+   
 
 
   </script>
