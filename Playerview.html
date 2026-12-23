@@ -672,6 +672,40 @@ label {
       color: #b8bcc8;
       text-align: left;
     }
+     /* Auf- und Zuklappen der Karten */
+.card-toggle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+  margin-bottom: 0;
+}
+
+.card-toggle-header .toggle-arrow {
+  font-size: 0.95rem;
+  color: #94a3b8;
+  transition: transform 0.2s ease;
+  margin-left: 8px;
+}
+
+.card.is-collapsed .card-toggle-header .toggle-arrow,
+.parcours-box.is-collapsed .card-toggle-header .toggle-arrow {
+  transform: rotate(-90deg);
+}
+
+.card.is-collapsed > *:not(.card-toggle-header),
+.parcours-box.is-collapsed > *:not(.card-toggle-header) {
+  display: none !important;
+}
+
+/* Im Druckmodus immer sauber darstellen */
+@media print {
+  .toggle-arrow {
+    display: none !important;
+  }
+}
+
 
   </style>
 </head>
@@ -2567,12 +2601,15 @@ poseRoiRight.addEventListener("input", () => updatePoseRoi(poseRoiRight));
       }
     }
 
-    function stopCamera() {
+        function stopCamera() {
       if (stream) {
         stream.getTracks().forEach(track => track.stop());
         stream = null;
       }
       video.srcObject = null;
+      if (typeof ctx !== "undefined" && canvas) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
       updateSetupCameraButtons(false);
     }
 
@@ -3471,8 +3508,41 @@ window.addEventListener("resize", resizeCanvas);
       });
     })();
 
-    
-   
+    (() => {
+      const COLLAPSE_KEY = "skv_collapsed_sections_v1";
+      let savedState = {};
+      try {
+        savedState = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "{}");
+      } catch (_) {}
+
+      const blocks = document.querySelectorAll(".card, .parcours-box");
+
+      blocks.forEach((block, index) => {
+        const heading = block.querySelector(":scope > h2, :scope > h4");
+        if (!heading) return;
+
+        const sectionId = block.id || "section_" + index + "_" + heading.textContent.trim().slice(0, 15);
+
+        heading.classList.add("card-toggle-header");
+        const arrow = document.createElement("span");
+        arrow.className = "toggle-arrow";
+        arrow.textContent = "▾";
+        heading.appendChild(arrow);
+
+        if (savedState[sectionId]) {
+          block.classList.add("is-collapsed");
+        }
+
+        heading.addEventListener("click", () => {
+          const collapsed = block.classList.toggle("is-collapsed");
+          savedState[sectionId] = collapsed;
+          try {
+            localStorage.setItem(COLLAPSE_KEY, JSON.stringify(savedState));
+          } catch (_) {}
+        });
+      });
+    })();
   </script>
 </body>
 </html>
+
