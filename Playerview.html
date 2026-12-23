@@ -2650,7 +2650,7 @@ detectPoseFrame(capturedTimestamp)
       }
     }
 
-    /* ---------- Messung steuern ---------- */
+     /* ---------- Messung steuern ---------- */
 
     function resetMeasurement(silent = false) {
       testState = "IDLE";
@@ -2675,14 +2675,27 @@ detectPoseFrame(capturedTimestamp)
       manualTimeInput.value = "";
       hideSaveButtons();
 
+      // Akku-Sparmodus: Kamera beim Zurücksetzen direkt wieder ausschalten
+      if (currentSource === "camera") {
+        stopCamera();
+        setStatusBadge("Standby (Akku-Sparmodus)", "idle");
+      }
+
       refreshArmButtons();
       updateDisplays();
       updateBestDisplay();
 
-      if (!silent) logStatus("Zurückgesetzt. Bereit für neuen Versuch.");
+      if (!silent) logStatus("Zurückgesetzt. Kamera im Standby.");
     }
 
-    function startMeasurement() {
+    async function startMeasurement() {
+      // Akku-Sparmodus: Kamera erst jetzt starten, falls sie noch aus ist
+      if (currentSource === "camera" && !stream) {
+        logStatus("Kamera wird aktiviert…");
+        await startCamera();
+        if (!stream) return;
+      }
+
       if (TEST_MODES[currentMode].tracker === "pose" && aiLoadFailed && !poseDetector) {
         initAI();
         logStatus("KI wird erneut geladen…");
@@ -2690,7 +2703,7 @@ detectPoseFrame(capturedTimestamp)
       }
 
       if (TEST_MODES[currentMode].tracker === "ball" && !ballColor) {
-        logStatus("Zuerst „Ball wählen“ aktivieren und auf den Ball tippen.", true);
+        logStatus("Kamera ist aktiv. Jetzt „Ball wählen“ aktivieren und auf den Ball tippen.", true);
         return;
       }
 
@@ -3281,8 +3294,10 @@ lightingTabs.addEventListener("click", event => {
     });
     landscapeMedia.addEventListener("change", updateLandscapeSettings);
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && currentSource === "camera" && !stream) {
+     document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        stopCamera();
+      } else if (document.visibilityState === "visible" && currentSource === "camera" && !stream && testState !== "IDLE") {
         startCamera();
       }
     });
@@ -3303,7 +3318,8 @@ window.addEventListener("resize", resizeCanvas);
     renderPlayerCard();
     updateBestDisplay();
     initAI();
-    startCamera();
+    setStatusBadge("Standby (Akku-Sparmodus)", "idle");
+    logStatus("Kamera ist im Standby. Wird beim Scharfschalten automatisch aktiviert.");
     startFrameLoop();
     document.querySelector(".card-bg-crest").src = document.querySelector(".club-logo").src;
       (() => {
