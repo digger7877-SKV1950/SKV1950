@@ -9,6 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Athletik-Test – Einheitswertung</title>
+   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
    <style>
     :root {
@@ -561,17 +562,37 @@ label {
 
 }
 
+#print-card-wrapper {
+  display: none;
+}
+
 @media print {
   @page { size: A5 portrait; margin: 8mm; }
-  html, body { width: 100%; min-height: 0; background: #fff !important; color: #000 !important; }
-  body { padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body > header, .container > *:not(#playerCardSection), .mobile-actions { display: none !important; }
-  .container { width: 100%; max-width: none; padding: 0; margin: 0; }
-  #playerCardSection { display: block !important; margin: 0; padding: 0; background: #fff; border: 0; }
-  #playerCardSection > h2, #playerCardSection > label, .player-card-controls, .player-card-actions, .logo-help, #logoUpload { display: none !important; }
-  .player-card { width: 110mm; break-inside: avoid; }
+  html, body {
+    width: 100%;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  body > *:not(#print-card-wrapper) {
+    display: none !important;
+  }
+  #print-card-wrapper {
+    display: flex !important;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    background: #fff !important;
+  }
+  #print-card-wrapper img {
+    width: 110mm;
+    max-width: 100%;
+    height: auto;
+    break-inside: avoid;
+  }
 }
-      @media print { .parcours-box { display: none; } }
+
     .parcours-box {
       margin-bottom: 90px;
       padding: 14px;
@@ -3158,7 +3179,59 @@ lightingTabs.addEventListener("click", event => {
       localStorage.setItem(cardKey("position"), cardPosition.value);
       renderPlayerCard();
     });
-    printPlayerCardBtn.addEventListener("click", () => window.print());
+    printPlayerCardBtn.addEventListener("click", async () => {
+  const cardElement = document.getElementById("playerCard");
+  const silhouetteSvg = document.querySelector("#cardPortrait svg");
+  const cardPhoto = document.getElementById("cardPhoto");
+
+  const originalText = printPlayerCardBtn.textContent;
+  printPlayerCardBtn.textContent = "Bereite Druck vor...";
+  printPlayerCardBtn.disabled = true;
+
+  try {
+    const hasPhoto = cardPhoto && cardPhoto.src && cardPhoto.src.startsWith("data:");
+    if (hasPhoto && silhouetteSvg) {
+      silhouetteSvg.style.display = "none";
+    }
+
+    const canvas = await html2canvas(cardElement, {
+      scale: 3,
+      useCORS: true,
+      backgroundColor: "#ffffff"
+    });
+
+    if (hasPhoto && silhouetteSvg) {
+      silhouetteSvg.style.display = "";
+    }
+
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
+
+    let wrapper = document.getElementById("print-card-wrapper");
+    if (!wrapper) {
+      wrapper = document.createElement("div");
+      wrapper.id = "print-card-wrapper";
+      document.body.appendChild(wrapper);
+    }
+
+    const printImg = new Image();
+    printImg.onload = () => {
+      printPlayerCardBtn.textContent = originalText;
+      printPlayerCardBtn.disabled = false;
+      window.print();
+    };
+    printImg.src = dataUrl;
+
+    wrapper.innerHTML = "";
+    wrapper.appendChild(printImg);
+
+  } catch (err) {
+    console.error("Druckfehler:", err);
+    printPlayerCardBtn.textContent = originalText;
+    printPlayerCardBtn.disabled = false;
+    window.print();
+  }
+});
+
     armBtn.addEventListener("click", startMeasurement);
     mobileArmBtn.addEventListener("click", startMeasurement);
     resetBtn.addEventListener("click", () => resetMeasurement());
