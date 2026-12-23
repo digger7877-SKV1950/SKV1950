@@ -1819,6 +1819,7 @@ function storePlayerPhoto(file) {
 
     function finishMeasurement(message) {
       testState = "FINISHED";
+      scheduleAutoStandby();
       refreshArmButtons();
       updateDisplays();
       showSaveButtons();
@@ -2634,15 +2635,45 @@ detectPoseFrame(capturedTimestamp)
       drawLines();
     }
 
+        let autoStandbyTimer = null;
+
+    function clearAutoStandbyTimer() {
+      if (autoStandbyTimer) {
+        clearTimeout(autoStandbyTimer);
+        autoStandbyTimer = null;
+      }
+    }
+
+    function scheduleAutoStandby() {
+      clearAutoStandbyTimer();
+      if (currentSource !== "camera") return;
+
+      autoStandbyTimer = setTimeout(() => {
+        if (testState === "FINISHED" && currentSource === "camera") {
+          stopCamera();
+          setStatusBadge("Standby (Akku-Sparmodus)", "idle");
+          logStatus("Kamera nach 10s im Standby. Messwerte bleiben erhalten.");
+        }
+      }, 10000); // 10 Sekunden nach Messung schlafen legen
+    }
+
     function startFrameLoop() {
       if (typeof video.requestVideoFrameCallback === "function") {
         const loop = (now, metadata) => {
+          if (currentSource === "camera" && !stream) {
+            video.requestVideoFrameCallback(loop);
+            return;
+          }
           processFrame(now, metadata);
           video.requestVideoFrameCallback(loop);
         };
         video.requestVideoFrameCallback(loop);
       } else {
         const loop = now => {
+          if (currentSource === "camera" && !stream) {
+            requestAnimationFrame(loop);
+            return;
+          }
           processFrame(now, null);
           requestAnimationFrame(loop);
         };
@@ -2650,9 +2681,11 @@ detectPoseFrame(capturedTimestamp)
       }
     }
 
+
      /* ---------- Messung steuern ---------- */
 
     function resetMeasurement(silent = false) {
+      clearAutoStandbyTimer();
       testState = "IDLE";
       startTime = null;
       splitTimes = { split5: null, split10: null, split20: null };
@@ -2689,6 +2722,7 @@ detectPoseFrame(capturedTimestamp)
     }
 
     async function startMeasurement() {
+      clearAutoStandbyTimer();
       // Akku-Sparmodus: Kamera erst jetzt starten, falls sie noch aus ist
       if (currentSource === "camera" && !stream) {
         logStatus("Kamera wird aktiviert…");
@@ -3263,6 +3297,7 @@ lightingTabs.addEventListener("click", event => {
 
       finalTime = value;
       testState = "FINISHED";
+      scheduleAutoStandby();
       refreshArmButtons();
       updateDisplays();
       showSaveButtons();
