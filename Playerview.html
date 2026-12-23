@@ -418,30 +418,54 @@ label {
     contain: layout size;
   }
 
-  .mobile-toolbar {
-    display: grid;
-    grid-template-columns: minmax(170px, 34%) minmax(0, 1fr);
-    align-items: center;
-    gap: 6px;
-    height: 44px;
-  }
+      .mobile-toolbar {
+      display: grid;
+      grid-template-columns: minmax(210px, 42%) minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      height: 44px;
+    }
 
-  .mobile-buttons {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 4px;
-    height: 44px;
-  }
+    @media (orientation: portrait) {
+      .mobile-toolbar {
+        grid-template-columns: 1fr;
+        height: auto;
+        gap: 6px;
+      }
+    }
 
-  .mobile-buttons #mobileArmBtn,
-  .mobile-buttons #mobileResetBtn {
-    width: 100% !important;
-    min-width: 0;
-    min-height: 44px !important;
-    height: 44px;
-    padding: 4px !important;
-    font-size: 0.72rem !important;
-  }
+    .mobile-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      height: 44px;
+    }
+
+    .mobile-buttons #mobileSetupCameraBtn,
+    .mobile-buttons #mobileArmBtn,
+    .mobile-buttons #mobileResetBtn {
+      width: 100% !important;
+      min-width: 0;
+      min-height: 44px !important;
+      height: 44px;
+      padding: 4px 2px !important;
+      font-size: 0.72rem !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #mobileSetupCameraBtn {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #38bdf8;
+    }
+
+    #mobileSetupCameraBtn.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
 
   .mobile-times {
     position: static !important;
@@ -930,7 +954,9 @@ label {
 
   <div class="mobile-actions">
   <div class="mobile-toolbar">
-  <div class="mobile-buttons">
+<div class="mobile-buttons">
+      <button id="mobileSetupCameraBtn" type="button">Kamera</button>
+
       <button id="mobileArmBtn" class="btn-primary" disabled>
         KI wird geladen…
       </button>
@@ -939,7 +965,7 @@ label {
         Reset
       </button>
     </div>
-
+    
     <div class="mobile-times timer-box">
       <div class="timer-item" id="split5Box">
         <div class="timer-label">0–5 m</div>
@@ -2547,6 +2573,7 @@ poseRoiRight.addEventListener("input", () => updatePoseRoi(poseRoiRight));
         stream = null;
       }
       video.srcObject = null;
+      updateSetupCameraButtons(false);
     }
 
     function loadUploadedVideo(file) {
@@ -3283,6 +3310,39 @@ lightingTabs.addEventListener("click", event => {
     mobileArmBtn.addEventListener("click", startMeasurement);
     resetBtn.addEventListener("click", () => resetMeasurement());
     mobileResetBtn.addEventListener("click", () => resetMeasurement());
+        function updateSetupCameraButtons(isActive) {
+      const mobileBtn = document.getElementById("mobileSetupCameraBtn");
+      if (mobileBtn) {
+        mobileBtn.textContent = isActive ? "Kamera aus" : "Kamera";
+        mobileBtn.classList.toggle("active", isActive);
+      }
+    }
+
+    async function toggleSetupCamera() {
+      clearAutoStandbyTimer();
+      if (stream) {
+        stopCamera();
+        updateSetupCameraButtons(false);
+        setStatusBadge("Standby (Akku-Sparmodus)", "idle");
+        logStatus("Kamera ausgeschaltet.");
+      } else {
+        if (currentSource !== "camera") {
+          currentSource = "camera";
+        }
+        logStatus("Kamera wird zum Einrichten gestartet…");
+        await startCamera();
+        if (stream) {
+          updateSetupCameraButtons(true);
+          logStatus("Kamera aktiv: Linien ausrichten, danach Messung starten.");
+        }
+      }
+    }
+
+    const mobileSetupCameraBtn = document.getElementById("mobileSetupCameraBtn");
+    if (mobileSetupCameraBtn) {
+      mobileSetupCameraBtn.addEventListener("click", toggleSetupCamera);
+    }
+
     saveBtn.addEventListener("click", saveResult);
     mobileSaveBtn.addEventListener("click", saveResult);
     exportBtn.addEventListener("click", exportResults);
