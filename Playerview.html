@@ -705,12 +705,87 @@ label {
     display: none !important;
   }
 }
+/* Start-Code Sperrbildschirm */
+#appLockOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(8, 12, 22, 0.96);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+#appLockOverlay.hidden {
+  display: none !important;
+}
+
+.lock-box {
+  width: 100%;
+  max-width: 340px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+.lock-box h2 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  color: #ffffff;
+}
+
+.lock-box p {
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.lock-box input {
+  text-align: center;
+  font-size: 1.25rem;
+  letter-spacing: 0.25em;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.lock-error {
+  color: #f87171;
+  font-size: 0.8rem;
+  min-height: 1.2em;
+  margin-top: 8px;
+}
 
 
   </style>
 </head>
 
 <body>
+    <div id="appLockOverlay">
+    <form class="lock-box" id="appLockForm" autocomplete="on">
+      <h2>SKV Rutesheim Athletik</h2>
+      <p>Bitte 6-stelligen Trainer-Startcode eingeben</p>
+      <input type="text" name="username" value="SKV Rutesheim Trainer" autocomplete="username" style="display:none;" />
+      <input
+        type="password"
+        id="appLockInput"
+        name="password"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        maxlength="6"
+        placeholder="••••••"
+        autocomplete="current-password"
+        required
+      />
+      <button type="submit" id="appLockBtn" class="btn-primary" style="width: 100%;">Freischalten</button>
+      <div class="lock-error" id="appLockError"></div>
+    </form>
+  </div>
+
   <header>
     <h1>⏱️ Athletik Test</h1>
     <span id="statusBadge" class="badge">Startet…</span>
@@ -3542,6 +3617,44 @@ window.addEventListener("resize", resizeCanvas);
         });
       });
     })();
+        (() => {
+      const REQUIRED_CODE = "260478"; // <-- Hier deinen gewünschten 6-stelligen Startcode eintragen!
+      const UNLOCK_KEY = "skv_app_unlocked_v1";
+
+      const overlay = document.getElementById("appLockOverlay");
+      const form = document.getElementById("appLockForm");
+      const input = document.getElementById("appLockInput");
+      const errorEl = document.getElementById("appLockError");
+
+      if (!overlay || !form || !input) return;
+
+      // Prüfen, ob das Gerät den Code bereits gespeichert hat
+      if (localStorage.getItem(UNLOCK_KEY) === REQUIRED_CODE) {
+        overlay.classList.add("hidden");
+        return;
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const entered = input.value.trim();
+
+        if (entered.length !== 6) {
+          errorEl.textContent = "Bitte genau 6 Ziffern eingeben.";
+          input.focus();
+          return;
+        }
+
+        if (entered === REQUIRED_CODE) {
+          localStorage.setItem(UNLOCK_KEY, REQUIRED_CODE);
+          overlay.classList.add("hidden");
+        } else {
+          errorEl.textContent = "Falscher Startcode. Bitte erneut versuchen.";
+          input.value = "";
+          input.focus();
+        }
+      });
+    })();
+
   </script>
 </body>
 </html>
